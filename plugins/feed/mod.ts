@@ -1,21 +1,19 @@
 
-// Vendored from lumeland/lume#e3f403cb2b4a578d9feaf0159cef75e1e132692a
+// Vendored from lumeland/lume#fa181a432a5ee8999f975d420e2ed640bc96e795
 // only change is in `getMimeType()` to map '*.xml' outputs to atom instead of rss
 // I just want my atom feed to be viewable in a browser!!!
 
 
-import { getExtension } from "lume/core/utils/path.ts";
-import { isPlainObject, merge } from "lume/core/utils/object.ts";
-import { getGenerator } from "lume/core/utils/lume_version.ts";
-import { getDataValue, getPlainDataValue } from "lume/core/utils/data_values.ts";
-import { cdata, stringify } from "lume/deps/xml.ts";
-import { Page } from "lume/core/file.ts";
-import { log } from "lume/core/utils/log.ts";
-import { parseDate } from "lume/core/utils/date.ts";
+import { getExtension } from "@lumeland/core/utils/path.ts";
+import { isPlainObject, merge } from "@lumeland/core/utils/object.ts";
+import { getDataValue, getPlainDataValue } from "@lumeland/core/utils/data-values.ts";
+import XMLBuilder from "fast-xml-builder";
+import { Page } from "@lumeland/core/file.ts";
+import { log } from "@lumeland/core/utils/log.ts";
+import { parseDate } from "@lumeland/core/utils/date.ts";
 
-import type Site from "lume/core/site.ts";
-import type { Data } from "lume/types.ts";
-import type { stringifyable } from "lume/deps/xml.ts";
+import type Site from "@lumeland/core/site.ts";
+import type { Data } from "@lumeland/core/types.ts";
 
 export interface Options<D = Lume.GlobalData> {
   /** The output filenames */
@@ -192,7 +190,7 @@ export interface FeedItem {
   author?: Author;
 }
 
-const defaultGenerator = getGenerator();
+const defaultGenerator = "Lume";
 
 /**
  * A plugin to generate RSS, Atom and JSON feeds
@@ -203,24 +201,14 @@ export function feed<D = Lume.GlobalData>(
 ) {
   return (site: Site) => {
     site.process(function processFeed() {
-      const userOptions = typeof userOptionsFn === "function"
-        ? userOptionsFn()
-        : userOptionsFn;
-      const optionsArray = Array.isArray(userOptions)
-        ? userOptions
-        : [userOptions];
+      const userOptions = typeof userOptionsFn === "function" ? userOptionsFn() : userOptionsFn;
+      const optionsArray = Array.isArray(userOptions) ? userOptions : [userOptions];
 
       for (const opt of optionsArray) {
         const options = merge(defaults, opt);
-        const output = Array.isArray(options.output)
-          ? options.output
-          : [options.output];
+        const output = Array.isArray(options.output) ? options.output : [options.output];
 
-        const pages = site.search.pages(
-          options.query,
-          options.sort,
-          options.limit,
-        );
+        const pages = site.search.pages(options.query, options.sort, options.limit);
 
         const { info, items } = options;
         const rootData = site.source.data.get("/") || {};
@@ -233,9 +221,7 @@ export function feed<D = Lume.GlobalData>(
           hubs: info.hubs,
           url: site.url("", true),
           self: getDataValue(rootData, info.self),
-          generator: info.generator === true
-            ? defaultGenerator
-            : info.generator || undefined,
+          generator: info.generator === true ? defaultGenerator : info.generator || undefined,
           author: getAuthor(rootData, info, site),
           image: info.image ? site.url(info.image, true) : undefined,
           icon: info.icon ? site.url(info.icon, true) : undefined,
@@ -245,17 +231,14 @@ export function feed<D = Lume.GlobalData>(
             const pageUrl = site.url(data.url, true);
             const fixedContent = fixUrls(new URL(pageUrl), content || "");
             const imagePath = getDataValue(data, items.image);
-            const image = imagePath !== undefined
-              ? site.url(imagePath, true)
-              : undefined;
+            const image = imagePath !== undefined ? site.url(imagePath, true) : undefined;
 
             return {
               title: getPlainDataValue(data, items.title),
               url: site.url(data.url, true),
               description: getPlainDataValue(data, items.description),
               author: getAuthor(data, items, site),
-              published: toDate(getDataValue(data, items.published)) ||
-                new Date(),
+              published: toDate(getDataValue(data, items.published)) || new Date(),
               updated: toDate(getDataValue(data, items.updated)),
               content: fixedContent,
               lang: getDataValue(data, items.lang),
@@ -309,6 +292,14 @@ export function feed<D = Lume.GlobalData>(
   };
 }
 
+const builder = new XMLBuilder({
+  ignoreAttributes: false,
+  suppressEmptyNode: true,
+  attributeNamePrefix: "@",
+  cdataPropName: "_html",
+  format: true,
+});
+
 function getAuthor<D>(
   data: Partial<Data>,
   info: FeedInfoOptions | FeedItemOptions<D>,
@@ -331,15 +322,19 @@ function fixUrls(base: URL, html: string): string {
   );
 }
 
-function generateRss(
-  data: FeedData,
-  file: string,
-  stylesheet?: string,
-): string {
+function generateRss(data: FeedData, file: string, stylesheet?: string): string {
   const self = data.self ?? file;
-  const feed: stringifyable = {
-    "@version": "1.0",
-    "@encoding": "UTF-8",
+  const feed: Record<string, unknown> = {
+    "?xml": {
+      "@version": "1.0",
+      "@encoding": "UTF-8",
+    },
+    "?xml-stylesheet": stylesheet
+      ? {
+          "@type": "text/xsl",
+          "@href": stylesheet,
+        }
+      : undefined,
     rss: {
       "@xmlns:content": "http://purl.org/rss/1.0/modules/content/",
       "@xmlns:wfw": "http://wellformedweb.org/CommentAPI/",
@@ -347,13 +342,9 @@ function generateRss(
       "@xmlns:atom": "http://www.w3.org/2005/Atom",
       "@xmlns:sy": "http://purl.org/rss/1.0/modules/syndication/",
       "@xmlns:slash": "http://purl.org/rss/1.0/modules/slash/",
-      ...(
-        data.image !== undefined ||
-          data.icon !== undefined ||
-          data.color !== undefined
-          ? { "@xmlns:webfeeds": "http://webfeeds.org/rss/1.0" }
-          : {}
-      ),
+      ...(data.image !== undefined || data.icon !== undefined || data.color !== undefined
+        ? { "@xmlns:webfeeds": "http://webfeeds.org/rss/1.0" }
+        : {}),
       "@version": "2.0",
       channel: {
         title: data.title,
@@ -394,28 +385,17 @@ function generateRss(
             uri: item.author?.url,
           },
           description: item.description,
-          "content:encoded": cdata(item.content),
+          "content:encoded": { _html: item.content },
           category: item.categories,
           pubDate: item.published.toUTCString(),
           "atom:updated": item.updated?.toISOString(),
-          meta: item.image
-            ? { "@property": "og:image", "@content": item.image }
-            : undefined,
+          meta: item.image ? { "@property": "og:image", "@content": item.image } : undefined,
         })),
       },
     },
   };
 
-  if (stylesheet) {
-    feed["#instructions"] = {
-      "xml-stylesheet": {
-        "@type": "text/xsl",
-        "@href": stylesheet,
-      },
-    };
-  }
-
-  return stringify(clean(feed));
+  return builder.build(clean(feed));
 }
 
 function generateJson(data: FeedData, file: string): string {
@@ -424,8 +404,7 @@ function generateJson(data: FeedData, file: string): string {
     title: data.title,
     home_page_url: data.url,
     feed_url: data.self ?? file,
-    hubs: data.hubs &&
-      data.hubs.map((hub) => ({ "type": "WebSub", "url": hub })),
+    hubs: data.hubs && data.hubs.map((hub) => ({ type: "WebSub", url: hub })),
     description: data.description,
     language: data.lang,
     authors: data.author ? [data.author] : undefined,
@@ -448,24 +427,24 @@ function generateJson(data: FeedData, file: string): string {
   return JSON.stringify(clean(feed));
 }
 
-function generateAtom(
-  data: FeedData,
-  file: string,
-  stylesheet?: string,
-): string {
+function generateAtom(data: FeedData, file: string, stylesheet?: string): string {
   const self = data.self ?? file;
-  const feed: stringifyable = {
-    "@version": "1.0",
-    "@encoding": "UTF-8",
+  const feed: Record<string, unknown> = {
+    "?xml": {
+      "@version": "1.0",
+      "@encoding": "UTF-8",
+    },
+    "?xml-stylesheet": stylesheet
+      ? {
+          "@type": "text/xsl",
+          "@href": stylesheet,
+        }
+      : undefined,
     feed: {
       "@xmlns": "http://www.w3.org/2005/Atom",
-      ...(
-        data.image !== undefined ||
-          data.icon !== undefined ||
-          data.color !== undefined
-          ? { "@xmlns:webfeeds": "http://webfeeds.org/rss/1.0" }
-          : {}
-      ),
+      ...(data.image !== undefined || data.icon !== undefined || data.color !== undefined
+        ? { "@xmlns:webfeeds": "http://webfeeds.org/rss/1.0" }
+        : {}),
       "@xml:lang": data.lang,
       id: file,
       title: data.title,
@@ -517,25 +496,16 @@ function generateAtom(
         summary: item.description,
         content: item.content
           ? {
-            "@type": "html",
-            "#text": item.content,
-          }
+              "@type": "html",
+              "#text": item.content,
+            }
           : undefined,
         category: item.categories?.map((category) => ({ "@term": category })),
       })),
     },
   };
 
-  if (stylesheet) {
-    feed["#instructions"] = {
-      "xml-stylesheet": {
-        "@type": "text/xsl",
-        "@href": stylesheet,
-      },
-    };
-  }
-
-  return stringify(clean(feed));
+  return builder.build(clean(feed));
 }
 
 /** Remove undefined values of an object recursively */
@@ -545,19 +515,13 @@ function clean(obj: Record<string, unknown>): Record<string, unknown> {
       .map(([key, value]): [string, unknown] => {
         if (isPlainObject(value)) {
           const cleanValue = clean(value);
-          return [
-            key,
-            Object.keys(cleanValue).length > 0 ? cleanValue : undefined,
-          ];
+          return [key, Object.keys(cleanValue).length > 0 ? cleanValue : undefined];
         }
         if (Array.isArray(value)) {
           const cleanValue = value
-            .map((v) => isPlainObject(v) ? clean(v) : v)
+            .map((v) => (isPlainObject(v) ? clean(v) : v))
             .filter((v) => v !== undefined);
-          return [
-            key,
-            cleanValue.length > 0 ? cleanValue : undefined,
-          ];
+          return [key, cleanValue.length > 0 ? cleanValue : undefined];
         }
         return [key, value];
       })
@@ -570,7 +534,7 @@ function toStringArray(value: unknown): string[] {
     return [];
   }
   const array = Array.isArray(value) ? value : [value];
-  return array.map((v) => typeof v === "string" ? v : v.toString());
+  return array.map((v) => (typeof v === "string" ? v : v.toString()));
 }
 
 function toDate(date?: string | number | Date): Date | undefined {

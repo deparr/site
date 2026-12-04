@@ -8,7 +8,7 @@ import {
     type Visitor,
     type CodeBlock,
     Symb
-} from "./deps.ts";
+} from "@djot/djot";
 
 import { wrapAndHighlightCode } from "../ts_highlight/mod.ts";
 import emojidata from "./emoji-en-US.json" with { type: "json" };

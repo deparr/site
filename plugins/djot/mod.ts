@@ -7,12 +7,12 @@ import {
   renderHTML,
   type Filter,
   applyFilter,
-} from "./deps.ts";
-import loader from "lume/core/loaders/text.ts";
-import { merge } from "lume/core/utils/object.ts";
+} from "@djot/djot";
+import loader from "@lumeland/core/loaders/text.ts";
+import { merge } from "@lumeland/core/utils/object.ts";
 
-import type Site from "lume/core/site.ts";
-import type { Engine } from "lume/core/renderer.ts";
+import type Site from "@lumeland/core/site.ts";
+import type { Engine } from "@lumeland/core/renderer.ts";
 
 export interface Options {
   /** The list of extensions this plugin applies to */

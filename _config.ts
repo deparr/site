@@ -1,9 +1,9 @@
-import lume from "lume/mod.ts";
-import esbuild from "lume/plugins/esbuild.ts";
-import date from "lume/plugins/date.ts";
-import extractDate from "lume/plugins/extract_date.ts";
+import lume from "@lumeland/lume";
+import esbuild from "@lumeland/plugin-esbuild";
+import date from "@lumeland/plugin-date";
+import extractDate from "@lumeland/plugin-extract-date";
 
-import { formatInTimeZone } from "npm:date-fns-tz@3.2.0";
+import { formatInTimeZone } from "date-fns-tz";
 
 import feed from "./plugins/feed/mod.ts";
 import djot from "./plugins/djot/mod.ts";

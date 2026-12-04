@@ -1,3 +1,6 @@
+import { statSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
+
 interface ParserInfo {
     wasm: string;
     highlights: string;
@@ -45,13 +48,21 @@ export const parser_sources: Record<string, ParserInfo> = {
         wasm: "https://github.com/tree-sitter-grammars/tree-sitter-zig/releases/download/v1.1.2/tree-sitter-zig.wasm",
         highlights: "https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/main/runtime/queries/zig/highlights.scm"
     },
+    python: {
+        wasm: "https://github.com/tree-sitter/tree-sitter-python/releases/download/v0.25.0/tree-sitter-python.wasm",
+        highlights: "https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/main/runtime/queries/python/highlights.scm",
+    },
+    diff: {
+        wasm: "https://github.com/tree-sitter-grammars/tree-sitter-diff/releases/download/v0.2.0/tree-sitter-diff.wasm",
+        highlights: "https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/main/runtime/queries/diff/highlights.scm",
+    },
 };
 
 export const installed_langs = Object.keys(parser_sources);
 
 function file_exists(path: string): boolean {
     try {
-        const stat = Deno.statSync(path);
+        const stat = statSync(path);
         if (!stat.isFile || stat.size == 0) return false;
     } catch { return false; }
 
@@ -60,9 +71,8 @@ function file_exists(path: string): boolean {
 
 async function download_file(url: string, fd_dest: string) {
     const res = await fetch(url);
-    const file = Deno.openSync(fd_dest, { create: true, truncate: true, write: true });
-    await res.body!.pipeTo(file.writable);
-    // file.close(); // this is erroring ??
+    if (!res.ok) throw new Error(`Downloading file: HTTP ${res.status}`);
+    await writeFile(fd_dest, res.body!)
 }
 
 
@@ -70,15 +80,17 @@ const parser_dir = "plugins/ts_highlight/parsers";
 const query_dir = "plugins/ts_highlight/queries";
 
 async function main() {
-    const force_update = Deno.args.reduce((acc, s) => (acc || s === "-f" || s === "--force-update"), false);
+    const force_update = process.argv.reduce((acc, s) => (acc || s === "-f" || s === "--force-update"), false);
 
     if (force_update) console.log("forcing parser updates");
 
     let downloaded_queries = false;
+    let made_updates = false;
     for (const lang in parser_sources) {
         const parser_out_path = `${parser_dir}/tree-sitter-${lang}.wasm`;
         if (force_update || !file_exists(parser_out_path)) {
             console.log(` downloading tree-sitter-${lang}.wasm...`);
+            made_updates = true;
             await download_file(parser_sources[lang].wasm, parser_out_path);
         }
 
@@ -86,6 +98,7 @@ async function main() {
         if (force_update || !file_exists(query_out_path)) {
             console.log(`  downloading highlights-${lang}`);
             downloaded_queries = true;
+            made_updates = true;
             await download_file(parser_sources[lang].highlights, query_out_path);
         }
 
@@ -95,6 +108,8 @@ async function main() {
         console.log("\n remember to clean the newly downloaded query files!");
         console.log("lua-match -> match");
         console.log("!!!\nalso find a better query source or process them automatically");
+    } else if (!made_updates) {
+        console.log("parsers up to date");
     }
 }
 

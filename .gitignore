@@ -2,6 +2,7 @@ _site
 _cache
 .env
 .wrangler
+/node_modules/
 
 plugins/ts_highlight/parsers/*.wasm
 plugins/ts_highlight/queries/*.scm

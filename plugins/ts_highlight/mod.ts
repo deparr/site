@@ -1,8 +1,10 @@
-import { Language, Parser, Query } from "npm:web-tree-sitter@0.26.11";
+import { Language, Parser, Query } from "web-tree-sitter";
 import { HighlightDef, treesitterDefinitions, langOverrides, TSCaptureGroup, OverrideSet } from "./syntax.ts";
 import { installed_langs } from "../../download_ts_parsers.ts";
-import { merge } from "lume/core/utils/object.ts";
-import type Site from "lume/core/site.ts";
+import { merge } from "@lumeland/core/utils/object.ts";
+import type Site from "@lumeland/core/site.ts";
+import { writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 
 interface InstalledParser {
     language: Language,
@@ -15,7 +17,7 @@ async function loadInstalledParsers(): Promise<Record<string, InstalledParser>> 
     for (const lang of installed_langs) {
         const parser_path = `plugins/ts_highlight/parsers/tree-sitter-${lang}.wasm`;
         const query_path = `plugins/ts_highlight/queries/highlights-${lang}.scm`;
-        const [wasm, scm] = await Promise.all([Deno.readFile(parser_path), Deno.readTextFile(query_path)]);
+        const [wasm, scm] = await Promise.all([readFile(parser_path), readFile(query_path, "utf-8")]);
 
         const language = await Language.load(wasm);
         const highlight = new Query(language, scm);
@@ -30,10 +32,14 @@ let usedHighlights = new Set<string>();
 
 type Range = Array<string | number>;
 
+function log(...args: any[]) {
+    console.log("highlight:", ...args);
+}
+
 function highlightCode(raw: string, lang: string | undefined): { rendered: string[], styles: Set<string> } {
     const rawLines = raw.split(/\r?\n/g);
     if (!lang || !parsers[lang]) {
-        if (lang) console.log("highlight: skipping missing parser:", lang);
+        if (lang) log("skipping missing parser:", lang);
         return { rendered: rawLines, styles: new Set() };
     }
 
@@ -66,7 +72,7 @@ function highlightCode(raw: string, lang: string | undefined): { rendered: strin
         let name = c.name;
         if (name == "constructor")
             name = "@" + name;
-        name =  overrides[name as TSCaptureGroup] ? `${name}.${lang}`: name;
+        name = overrides[name as TSCaptureGroup] ? `${name}.${lang}` : name;
         const node = c.node;
         const s = node.startPosition;
         const e = node.endPosition;
@@ -131,6 +137,17 @@ function highlightCode(raw: string, lang: string | undefined): { rendered: strin
 
     finishLine(0);
 
+    // HACK: just copy the skipped rawlines into the rendered ones
+    if (rendered.length === rawLines.length) {
+        for (let i = 0; i < rendered.length; i++) {
+            if (rendered[i].length == 0 && rawLines[i].length > 0) {
+                rendered[i] = rawLines[i];
+            }
+        }
+    } else {
+        log("⚠  rendered.length and rawLines.length differ")
+    }
+
     return { rendered, styles };
 }
 
@@ -155,7 +172,7 @@ export function wrapAndHighlightCode(raw: string, lang: string | undefined): str
     return `<pre><code>${rendered}</pre></code>`;
 }
 
-function getHlOverride(name: string, theme: "light"|"dark"): HighlightDef {
+function getHlOverride(name: string, theme: "light" | "dark"): HighlightDef {
     const last_dot_idx = name.lastIndexOf('.');
     const lang = name.slice(last_dot_idx + 1);
     const group = name.slice(0, last_dot_idx) as TSCaptureGroup;
@@ -206,14 +223,14 @@ let lastWrittenHighlights = new Set<string>();
 export default function ts_highlight(userOptions?: Options) {
     const options = merge(defaults, userOptions);
 
-    return function (site: Site) {
+    return function(site: Site) {
         site.addEventListener("beforeBuild", () => { usedHighlights.clear(); });
         site.addEventListener("beforeUpdate", () => { usedHighlights.clear(); });
         site.addEventListener("afterBuild", () => {
             if (usedHighlights.symmetricDifference(lastWrittenHighlights).size > 0) {
                 const hl_css_file = generateHighlightCss(usedHighlights);
                 const out_path = site.dest(options.cssFile);
-                Deno.writeTextFileSync(out_path, hl_css_file, { create: true });
+                writeFileSync(out_path, hl_css_file, { encoding: "utf-8" });
                 lastWrittenHighlights = new Set(usedHighlights);
             }
         });
@@ -221,7 +238,7 @@ export default function ts_highlight(userOptions?: Options) {
             if (usedHighlights.symmetricDifference(lastWrittenHighlights).size > 0) {
                 const hl_css_file = generateHighlightCss(usedHighlights);
                 const out_path = site.dest(options.cssFile);
-                Deno.writeTextFileSync(out_path, hl_css_file, { create: true });
+                writeFileSync(out_path, hl_css_file, { encoding: "utf-8" });
                 lastWrittenHighlights = new Set(usedHighlights);
             }
         });
