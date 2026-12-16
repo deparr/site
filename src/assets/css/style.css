@@ -55,6 +55,7 @@
 }
 
 html {
+    scrollbar-gutter: stable;
     text-rendering: optimizeLegibility;
     color-scheme: light dark;
     font-size: 16px;
