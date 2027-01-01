@@ -10,7 +10,25 @@
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="stylesheet" href="/css/style.css" type="text/css">
     <link rel="stylesheet" href="/css/highlight.css" type="text/css">
-    <script src="/js/theme.js"></script>
+    <script>
+      (() => {
+        const themes = ["light", "dark"];
+        const root = document.documentElement;
+        let theme;
+        try { theme = localStorage.getItem("theme"); } catch {}
+        if (!themes.includes(theme)) {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        root.dataset.theme = theme;
+
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest("#theme-toggle")) return;
+          theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+          root.dataset.theme = theme;
+          try { localStorage.setItem("theme", theme); } catch {}
+        });
+      })();
+    </script>
     </head>
 
     <body>

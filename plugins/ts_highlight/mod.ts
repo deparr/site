@@ -1,5 +1,5 @@
 import { Language, Parser, Query } from "web-tree-sitter";
-import { HighlightDef, treesitterDefinitions, langOverrides, TSCaptureGroup, OverrideSet } from "./syntax.ts";
+import { HighlightDef, treesitterDefinitions, langOverrides, TSCaptureGroup, OverrideSet, ThemeType } from "./syntax.ts";
 import { installed_langs } from "../../download_ts_parsers.ts";
 import { merge } from "@lumeland/core/utils/object.ts";
 import type Site from "@lumeland/core/site.ts";
@@ -172,7 +172,7 @@ export function wrapAndHighlightCode(raw: string, lang: string | undefined): str
     return `<pre><code>${rendered}</pre></code>`;
 }
 
-function getHlOverride(name: string, theme: "light" | "dark"): HighlightDef {
+function getHlOverride(name: string, theme: ThemeType): HighlightDef {
     const last_dot_idx = name.lastIndexOf('.');
     const lang = name.slice(last_dot_idx + 1);
     const group = name.slice(0, last_dot_idx) as TSCaptureGroup;

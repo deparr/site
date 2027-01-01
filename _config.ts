@@ -1,5 +1,5 @@
 import lume from "@lumeland/lume";
-import esbuild from "@lumeland/plugin-esbuild";
+// import esbuild from "@lumeland/plugin-esbuild";
 import date from "@lumeland/plugin-date";
 import extractDate from "@lumeland/plugin-extract-date";
 
@@ -13,7 +13,7 @@ import { filters, overrides } from "./plugins/djot/filters.ts";
 const site = lume({ src: "./src", location: new URL("https://dparrott.dev") })
     .use(djot({ filters, renderOptions: { overrides } }))
     .use(ts_highlight())
-    .use(esbuild({ extensions: [".ts", ".tsx"]}))
+    // .use(esbuild({ extensions: [".ts", ".tsx"]}))
     .use(date())
     .use(extractDate())
     .use(feed({

@@ -11,17 +11,19 @@ export const colors = {
         red: "#c91142",
     },
     dark: {
-        white: "#b8b8b8",
-        off_white: "#a8a8a8",
-        gray: "#7b7b7b",
-        red: "#ac4242",
-        green: "#90a959",
-        yellow: "#f4bf75",
-        blue: "#6a9fb5",
-        purple: "#aa759f",
-        cyan: "#75b5aa",
-        orange: "#cc7f40",
-    }
+        white: "#c2bbb0",
+        off_white: "#aca59a",
+        off_white2: "#a89984",
+        gray: "#928b81",
+        red: "#c95f57",
+        orange: "#cf8547",
+        yellow: "#d6af62",
+        green: "#9cac5b",
+        aqua: "#81a993",
+        blue: "#72a0b6",
+        purple: "#ad7aa3",
+        tan: "#c4986b",
+    },
 }
 
 export interface HighlightDef {
@@ -34,12 +36,11 @@ export interface HighlightDef {
     strikethrough?: boolean;
 }
 
-export interface HighlightOverride {
-    dark: HighlightDef,
-    light: HighlightDef,
-}
+export type ThemeType = keyof typeof colors;
+export type Theme = Record<TSCaptureGroup, HighlightDef>
+type ThemeSet = Record<ThemeType, Theme>;
 
-export const treesitterDefinitions: Record<"dark" | "light", Record<TSCaptureGroup, HighlightDef>> = {
+export const treesitterDefinitions: ThemeSet = {
     light: {
         "attribute": { fg: colors.light.purple },
         "attribute.builtin": { fg: colors.light.purple },
@@ -133,37 +134,37 @@ export const treesitterDefinitions: Record<"dark" | "light", Record<TSCaptureGro
         "variable.parameter.builtin": { fg: colors.light.cyan },
     },
     dark: {
-        "attribute": { fg: colors.dark.blue },
-        "attribute.builtin": { fg: colors.dark.purple },
+        "attribute": { fg: colors.dark.tan },
+        "attribute.builtin": { fg: colors.dark.tan },
         "boolean": { fg: colors.dark.orange },
         "character": { fg: colors.dark.green },
-        "character.special": { fg: colors.dark.white },
+        "character.special": { fg: colors.dark.orange },
         "comment": { fg: colors.dark.gray },
-        "comment.documentation": { fg: colors.dark.gray },
+        "comment.documentation": { fg: colors.dark.off_white2 },
         "comment.error": { fg: colors.dark.red },
         "comment.note": { fg: colors.dark.gray },
         "comment.todo": { fg: colors.dark.gray },
         "comment.warning": { fg: colors.dark.gray },
-        "constant": { fg: colors.dark.orange },
+        "constant": { fg: colors.dark.white },
         "constant.builtin": { fg: colors.dark.orange },
-        "constant.macro": { fg: colors.dark.yellow },
-        "@constructor": { fg: colors.dark.white },
+        "constant.macro": { fg: colors.dark.tan },
+        "@constructor": { fg: colors.dark.aqua },
         "diff.delta": { fg: colors.dark.blue },
         "diff.minus": { fg: colors.dark.red },
         "diff.plus": { fg: colors.dark.green },
         "function": { fg: colors.dark.blue },
-        "function.builtin": { fg: colors.dark.cyan },
+        "function.builtin": { fg: colors.dark.blue },
         "function.call": { fg: colors.dark.white },
-        "function.macro": { fg: colors.dark.cyan },
+        "function.macro": { fg: colors.dark.tan },
         "function.method": { fg: colors.dark.blue },
         "function.method.call": { fg: colors.dark.white },
         "keyword": { fg: colors.dark.purple },
         "keyword.conditional": { fg: colors.dark.purple },
-        "keyword.conditional.ternary": { fg: colors.dark.cyan },
+        "keyword.conditional.ternary": { fg: colors.dark.purple },
         "keyword.coroutine": { fg: colors.dark.purple },
         "keyword.debug": { fg: colors.dark.purple },
-        "keyword.directive": { fg: colors.dark.purple },
-        "keyword.directive.define": { fg: colors.dark.purple },
+        "keyword.directive": { fg: colors.dark.tan },
+        "keyword.directive.define": { fg: colors.dark.tan },
         "keyword.exception": { fg: colors.dark.purple },
         "keyword.function": { fg: colors.dark.purple },
         "keyword.import": { fg: colors.dark.purple },
@@ -172,30 +173,30 @@ export const treesitterDefinitions: Record<"dark" | "light", Record<TSCaptureGro
         "keyword.repeat": { fg: colors.dark.purple },
         "keyword.return": { fg: colors.dark.purple },
         "keyword.type": { fg: colors.dark.purple },
-        "label": { fg: colors.dark.yellow },
+        "label": { fg: colors.dark.tan },
         "markup.heading": { fg: colors.dark.white, bold: true },
-        "markup.heading.1": { fg: colors.dark.white, bold: true },
-        "markup.heading.2": { fg: colors.dark.white, bold: true },
-        "markup.heading.3": { fg: colors.dark.white, bold: true },
-        "markup.heading.4": { fg: colors.dark.white, bold: true },
-        "markup.heading.5": { fg: colors.dark.white, bold: true },
-        "markup.heading.6": { fg: colors.dark.white, bold: true },
+        "markup.heading.1": { fg: colors.dark.red, bold: true },
+        "markup.heading.2": { fg: colors.dark.orange, bold: true },
+        "markup.heading.3": { fg: colors.dark.yellow, bold: true },
+        "markup.heading.4": { fg: colors.dark.green, bold: true },
+        "markup.heading.5": { fg: colors.dark.blue, bold: true },
+        "markup.heading.6": { fg: colors.dark.purple, bold: true },
         "markup.italic": { italic: true },
-        "markup.link": { fg: colors.dark.blue },
+        "markup.link": { fg: colors.dark.off_white },
         "markup.link.label": { fg: colors.dark.orange },
         "markup.link.url": { underline: true },
-        "markup.list": { fg: colors.dark.white },
+        "markup.list": { fg: colors.dark.off_white },
         "markup.list.checked": { fg: colors.dark.green },
-        "markup.list.unchecked": { fg: colors.dark.yellow },
-        "markup.math": { fg: colors.dark.cyan },
-        "markup.quote": { fg: colors.dark.gray },
-        "markup.raw": { fg: colors.dark.white },
+        "markup.list.unchecked": { fg: colors.dark.tan },
+        "markup.math": { fg: colors.dark.aqua },
+        "markup.quote": { fg: colors.dark.off_white2 },
+        "markup.raw": { fg: colors.dark.green },
         "markup.raw.block": { fg: colors.dark.white },
         "markup.strikethrough": { strikethrough: true },
         "markup.strong": { bold: true },
         "markup.underline": { underline: true },
         "module": { fg: colors.dark.white },
-        "module.builtin": { fg: colors.dark.white },
+        "module.builtin": { fg: colors.dark.aqua },
         "number": { fg: colors.dark.orange },
         "number.float": { fg: colors.dark.orange },
         "operator": { fg: colors.dark.off_white },
@@ -204,28 +205,29 @@ export const treesitterDefinitions: Record<"dark" | "light", Record<TSCaptureGro
         "punctuation.delimiter": { fg: colors.dark.off_white },
         "punctuation.special": { fg: colors.dark.orange },
         "string": { fg: colors.dark.green },
-        "string.documentation": { fg: colors.dark.green },
-        "string.escape": { fg: colors.dark.red },
-        "string.regexp": { fg: colors.dark.red },
-        "string.special": { fg: colors.dark.red },
-        "string.special.path": { fg: colors.dark.red },
-        "string.special.symbol": { fg: colors.dark.red },
-        "string.special.url": { fg: colors.dark.cyan },
+        "string.documentation": { fg: colors.dark.off_white2 },
+        "string.escape": { fg: colors.dark.orange },
+        "string.regexp": { fg: colors.dark.orange },
+        "string.special": { fg: colors.dark.aqua },
+        "string.special.path": { fg: colors.dark.yellow },
+        "string.special.symbol": { fg: colors.dark.aqua },
+        "string.special.url": { fg: colors.dark.green },
         "tag": { fg: colors.dark.blue },
-        "tag.attribute": { fg: colors.dark.yellow },
-        "tag.builtin": { fg: colors.dark.blue },
+        "tag.attribute": { fg: colors.dark.white },
+        "tag.builtin": { fg: colors.dark.tan },
         "tag.delimiter": { fg: colors.dark.off_white },
-        "type": { fg: colors.dark.white },
-        "type.builtin": { fg: colors.dark.yellow },
-        "type.definition": { fg: colors.dark.cyan, bold: false },
+        "type": { fg: colors.dark.aqua },
+        "type.builtin": { fg: colors.dark.aqua },
+        "type.definition": { fg: colors.dark.aqua },
         "variable": { fg: colors.dark.white },
         "variable.builtin": { fg: colors.dark.white },
         "variable.member": { fg: colors.dark.white },
         "variable.parameter": { fg: colors.dark.white },
-        "variable.parameter.builtin": { fg: colors.dark.white },
-    },
+        "variable.parameter.builtin": { fg: colors.dark.aqua },
+    }
 }
 
+export type HighlightOverride = Record<ThemeType, HighlightDef>;
 export type OverrideSet = Partial<Record<TSCaptureGroup, HighlightOverride>>;
 
 export const langOverrides: Record<string, OverrideSet> = {
@@ -236,8 +238,6 @@ export const langOverrides: Record<string, OverrideSet> = {
         }
     }
 };
-
-
 
 export type TSCaptureGroup =
     "attribute" |

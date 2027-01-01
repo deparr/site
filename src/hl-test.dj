@@ -9,6 +9,8 @@ Djot Rendering Test Page
 :fire: :transgender_flag: :flag_kiribati: :ant: :airplane: :alien: :package:
 :cyclone: :milky_way: :metro: :moai: :monkey: :rainbow_flag: :distorted_face:
 
+x `x` X `X`
+
 *Bash*
 
 ```bash
@@ -401,6 +403,25 @@ impl Worker {
         Worker {
             id,
             thread: Some(thread),
+        }
+    }
+}
+
+enum Days {
+    M, T, W, H, F, S, U,
+
+}
+
+impl Days {
+    fn to_str(&self) -> &str {
+        match self {
+            Days::A => "Monday",
+            Days::T => "Tuesday",
+            Days::W => "Wednesday",
+            Days::H => "Thursday",
+            Days::F => "Friday",
+            Days::S => "Saturday",
+            Days::U => "Sunday",
         }
     }
 }

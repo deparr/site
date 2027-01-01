@@ -328,7 +328,7 @@ To make this meaningfully faster we need use the gpu to process thousands of vox
 > Up until now I've been avoiding looking at others' implementations,
 > but I'm not super familiar with compute shaders yet.
 > So I'm leaving the compute shader code out of the post because a) I
-> didn't a good chunk of it, b) my understanding of it is shaky at best,
+> didn't write a good chunk of it, b) my understanding of it is shaky at best,
 > and c) it's pretty long.
 
 Running this as a compute shader requires a lot more boilerplate code

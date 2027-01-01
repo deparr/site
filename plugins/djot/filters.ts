@@ -31,7 +31,7 @@ export const filters = () => ({
 
         // internal and ends with /
         if (el.destination.match(/^[#/]/)) {
-            if (el.destination.endsWith("/")) {
+            if (el.destination.endsWith("/") && el.destination.length > 1) {
                 el.destination = el.destination.substring(
                     0,
                     el.destination.length - 1,
