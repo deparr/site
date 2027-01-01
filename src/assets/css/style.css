@@ -17,7 +17,6 @@
     --bg: #282725;
     --bg-code: #3a3835;
     --text: #c0c0c0;
-    /* --text: #c2bbb0; */
     --text-alt: #aca59a;
     --text-code: #a89984;
     --accent: #cf8547;
@@ -28,7 +27,6 @@
     --highlight: color-mix(in srgb, var(--accent) 50%, transparent);
     --shadow: 200, 200, 200;
 }
-
 
 * {
     margin: 0;
@@ -47,7 +45,6 @@ html {
     --serif: serif;
     --sans: sans-serif;
     --mono: "JetBrains Mono", monospace;
-    height: 100%;
 }
 
 body {
@@ -56,27 +53,9 @@ body {
     background-color: var(--bg);
     fill: var(--text);
     overflow-wrap: break-word;
-    padding: 1em 0;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-}
-
-#main {
-    max-width: 90ch;
-    height: 100%;
-    display: flex;
-    margin: 0 auto;
-    flex-direction: column;
-    background-color: var(--bg);
-    padding: 1em;
+    max-width: 84ch;
+    padding: 1em 1em;
+    margin: 1em auto 0;
 }
 
 nav {
@@ -91,8 +70,8 @@ nav {
 
 footer {
     margin-top: 3rem;
-    bottom: 0;
-    font-size: 0.8rem;
+    font-family: var(--sans);
+    font-size: 0.9rem;
 }
 
 footer > p {
@@ -100,6 +79,7 @@ footer > p {
     column-gap: 2ch;
     justify-content: center;
     flex-flow: row wrap;
+    margin: 0;
 }
 
 footer a {
@@ -163,6 +143,29 @@ time {
     font-style: italic;
 }
 
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1.35;
+}
+
+thead { border-bottom: 1px solid; }
+
+th, td {
+    padding: 0.4em 0 0.4em 1em;
+    text-align: left;
+    vertical-align: baseline;
+}
+
+th {
+    font-weight: normal;
+    font-style: italic;
+}
+
+th:first-child, td:first-child { padding-left: 0; }
+
 pre {
     background: var(--bg-code);
     border-radius: 0.3rem;
@@ -200,10 +203,6 @@ img, video {
 h1, h2, h3 {
     line-height: 1rem;
 }
-
-/* h1::before, h2::before, h3::before { */
-/*     border-left: solid 1px var(--border); */
-/* } */
 
 h1 { font-size: 2.0rem; }
 h2 { font-size: 1.4rem;}
@@ -413,9 +412,6 @@ blockquote.aside {
 @media (max-width: 800px) {
     html {
         font-size: 18px;
-    }
-    #main {
-        max-width: 94%;
     }
 }
 

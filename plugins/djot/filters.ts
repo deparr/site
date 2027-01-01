@@ -7,7 +7,8 @@ import {
     type Section,
     type Visitor,
     type CodeBlock,
-    Symb
+    Symb,
+    Table
 } from "@djot/djot";
 
 import { wrapAndHighlightCode } from "../ts_highlight/mod.ts";
@@ -51,30 +52,49 @@ export const filters = () => ({
 });
 
 export const overrides: Visitor<HTMLRenderer, string> = {
-    para: (node: Para, r: HTMLRenderer): string => {
-        if (node.children.length == 1 && node.children[0].tag == "image") {
-            return `<figure${r.renderAttributes(node)}>${r.renderChildren(node)}</figure>`;
+    para: (para: Para, r: HTMLRenderer): string => {
+        if (para.children.length == 1 && para.children[0].tag == "image") {
+            return `<figure${r.renderAttributes(para)}>${r.renderChildren(para)}</figure>`;
         }
-        return r.renderAstNodeDefault(node);
+        return r.renderAstNodeDefault(para);
     },
-    image: (node: Image, r: HTMLRenderer): string => {
-        const destination = node.destination ?? "";
-        if (has_class(node.attributes, "video")) {
+    image: (image: Image, r: HTMLRenderer): string => {
+        const destination = image.destination ?? "";
+        if (has_class(image.attributes, "video")) {
             return `<video src="${destination}" controls muted=true></video>`;
         }
-        if (!node.attributes) node.attributes = {}
-        node.attributes.loading = "lazy";
-        return r.renderAstNodeDefault(node);
+        if (!image.attributes) image.attributes = {}
+        image.attributes.loading = "lazy";
+        return r.renderAstNodeDefault(image);
     },
-    code_block: (node: CodeBlock, _r: HTMLRenderer): string => {
-        return wrapAndHighlightCode(node.text.trim(), node.lang);
+    code_block: (code_block: CodeBlock, _r: HTMLRenderer): string => {
+        return wrapAndHighlightCode(code_block.text.trim(), code_block.lang);
     },
-    symb: (node: Symb, r: HTMLRenderer): string => {
-        const normalized_alias = normalize(node.alias);
+    symb: (symb: Symb, r: HTMLRenderer): string => {
+        const normalized_alias = normalize(symb.alias);
         const emoji = emoji_map.get(normalized_alias);
-        if (!emoji) return r.renderAstNodeDefault(node);
+        if (!emoji) return r.renderAstNodeDefault(symb);
 
         const readable_alias = normalized_alias.replaceAll("_", " ");
         return `<span role="img" aria-label="${readable_alias} emoji">${emoji}</span>`;
-    }
+    },
+    table: (table: Table, r: HTMLRenderer): string => {
+        const caption = table.children.filter((c) => c.tag === "caption");
+        const rows = table.children.filter((c) => c.tag === "row");
+
+        let n = 0;
+        while (n < rows.length && rows[n].head) n++;
+
+        const thead = rows.slice(0, n);
+        const tbody = rows.slice(n);
+
+        const sections = [`<table${r.renderAttributes(table)}>`];
+        sections.push(r.renderChildren({ ...table, children: caption }));
+        if (thead.length > 0)
+            sections.push(`<thead>\n${r.renderChildren({ ...table, children: thead })}</thead>`);
+        sections.push(`<tbody>\n${r.renderChildren({ ...table, children: tbody })}</tbody>`);
+        sections.push(`</table>`);
+
+        return sections.join("\n");
+    },
 };

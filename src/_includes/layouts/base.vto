@@ -33,11 +33,9 @@
 
     <body>
         {{ include "components/icons.vto" }}
-        <div id="main">
-            {{ include "components/navbar.vto" }}
-            {{ content }}
-            {{ include "components/footer.vto" }}
-        </div>
+        {{ include "components/navbar.vto" }}
+        {{ content }}
+        {{ include "components/footer.vto" }}
     </body>
 
 </html>
